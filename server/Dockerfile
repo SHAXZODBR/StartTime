@@ -1,4 +1,5 @@
 # Star Time: one small container, no dependencies to install.
+# Build from the project folder:  docker build -f server/Dockerfile -t star-time .
 FROM node:22-alpine
 WORKDIR /app
 COPY . .

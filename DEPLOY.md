@@ -80,7 +80,7 @@ startime.uz {
 sudo systemctl reload caddy
 ```
 
-Docker also works anywhere: `docker build -t star-time .` then
+Docker also works anywhere: `docker build -f server/Dockerfile -t star-time .` then
 `docker run -d -p 8080:8080 -v startime-data:/data -e ADMIN_PASSWORD=... star-time`.
 
 ## After it is online

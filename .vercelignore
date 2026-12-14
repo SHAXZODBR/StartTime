@@ -1,7 +1,6 @@
 # Vercel shows the storefront only (static preview). The server runs on real hosting later.
 server
 package.json
-Dockerfile
 .dockerignore
 README.md
 DEPLOY.md

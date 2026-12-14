@@ -108,7 +108,7 @@ Create a bot with @BotFather, put its token and your chat ID in `server/config.j
 | `js/catalog.js` | The watches. Rewritten by the admin page |
 | `js/custom.js` | Settings, edited texts and logo. Rewritten by the admin page |
 | `js/lang-ru.js`, `js/lang-uz.js` | Russian and Uzbek translations |
-| `DEPLOY.md`, `Dockerfile`, `package.json` | Hosting guide and files for deployment |
+| `DEPLOY.md`, `server/Dockerfile`, `package.json` | Hosting guide and files for deployment |
 | `js/content.js` | Journal, questions, privacy policy, terms |
 | `js/watch.js` | Draws each watch and keeps the hands on real time |
 | `js/core.js`, `js/app.js` | Bag, saved state, header, router, handlers |
