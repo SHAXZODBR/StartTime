@@ -1,0 +1,605 @@
+/* Star Time catalogue. The admin page (#admin) rewrites this file: Publish > Download catalog.js.
+   Keep it valid JSON after the equals sign. */
+window.ST = window.ST || {};
+window.ST.products = [
+ {
+  "id": "meridian-39-enamel",
+  "collection": "meridian",
+  "name": "Meridian 39",
+  "variant": "Enamel white",
+  "swatch": "#F4F3EE",
+  "price": 18900000,
+  "size": 39,
+  "thickness": 10.4,
+  "lug": 46.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 9,
+  "tags": [
+   "bestseller"
+  ],
+  "added": 3,
+  "strap": "leather-navy",
+  "straps": [
+   "leather-navy",
+   "leather-espresso",
+   "leather-black",
+   "bracelet-steel",
+   "fabric-grey"
+  ],
+  "blurb": "A white lacquer dial, heat-blued hands and a date at three. The watch this shop was built around.",
+  "look": {
+   "case": "steel",
+   "dial": "#F4F3EE",
+   "indices": "baton",
+   "indexColor": "blued",
+   "hands": "dauphine",
+   "handColor": "blued",
+   "date": 3,
+   "lume": true
+  }
+ },
+ {
+  "id": "meridian-39-midnight",
+  "collection": "meridian",
+  "name": "Meridian 39",
+  "variant": "Midnight blue",
+  "swatch": "#1B2C6B",
+  "price": 18900000,
+  "size": 39,
+  "thickness": 10.4,
+  "lug": 46.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 14,
+  "tags": [],
+  "added": 2,
+  "strap": "bracelet-steel",
+  "straps": [
+   "bracelet-steel",
+   "leather-navy",
+   "leather-tan",
+   "leather-black",
+   "fabric-navy"
+  ],
+  "blurb": "A sunray blue dial that runs from royal to almost black as your wrist turns.",
+  "look": {
+   "case": "steel",
+   "dial": "#1B2C6B",
+   "indices": "baton",
+   "hands": "dauphine",
+   "handColor": "steel",
+   "date": 3,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "meridian-39-slate",
+  "collection": "meridian",
+  "name": "Meridian 39",
+  "variant": "Slate grey",
+  "swatch": "#5B616B",
+  "price": 18900000,
+  "size": 39,
+  "thickness": 10.4,
+  "lug": 46.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 4,
+  "tags": [],
+  "added": 1,
+  "strap": "leather-stone",
+  "straps": [
+   "leather-stone",
+   "leather-black",
+   "leather-espresso",
+   "bracelet-steel",
+   "fabric-grey"
+  ],
+  "blurb": "A brushed grey dial with an orange seconds hand. Quiet until you look closely.",
+  "look": {
+   "case": "steel",
+   "dial": "#5B616B",
+   "indices": "baton",
+   "hands": "dauphine",
+   "handColor": "steel",
+   "accent": "#F28C28",
+   "date": 3,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "perseid-41-deep",
+  "collection": "perseid",
+  "name": "Perseid 41",
+  "variant": "Deep blue",
+  "swatch": "#0E3A5C",
+  "price": 24500000,
+  "size": 41,
+  "thickness": 12.6,
+  "lug": 48,
+  "lugWidth": 20,
+  "wr": 300,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 11,
+  "tags": [
+   "bestseller"
+  ],
+  "added": 4,
+  "strap": "bracelet-steel",
+  "straps": [
+   "bracelet-steel",
+   "rubber-navy",
+   "rubber-black",
+   "fabric-navy"
+  ],
+  "blurb": "A ceramic bezel, a screw-down crown and a helium valve you will probably never need.",
+  "look": {
+   "case": "steel",
+   "dial": "#0E3A5C",
+   "indices": "dots",
+   "hands": "sword",
+   "handColor": "steel",
+   "bezel": "dive",
+   "bezelColor": "#0B2A45",
+   "date": 6,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "perseid-41-black",
+  "collection": "perseid",
+  "name": "Perseid 41",
+  "variant": "Black",
+  "swatch": "#17181C",
+  "price": 24500000,
+  "size": 41,
+  "thickness": 12.6,
+  "lug": 48,
+  "lugWidth": 20,
+  "wr": 300,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 7,
+  "tags": [],
+  "added": 2,
+  "strap": "rubber-black",
+  "straps": [
+   "rubber-black",
+   "bracelet-steel",
+   "fabric-grey"
+  ],
+  "blurb": "Matte black dial, matte black bezel, bright white lume. The tool watch, plain and simple.",
+  "look": {
+   "case": "steel",
+   "dial": "#17181C",
+   "indices": "dots",
+   "hands": "sword",
+   "handColor": "steel",
+   "bezel": "dive",
+   "bezelColor": "#101114",
+   "date": 6,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "perseid-41-seafoam",
+  "collection": "perseid",
+  "name": "Perseid 41",
+  "variant": "Seafoam",
+  "swatch": "#A9D8C5",
+  "price": 25200000,
+  "size": 41,
+  "thickness": 12.6,
+  "lug": 48,
+  "lugWidth": 20,
+  "wr": 300,
+  "movement": "automatic",
+  "caliber": "S1",
+  "stock": 3,
+  "tags": [
+   "new"
+  ],
+  "added": 9,
+  "strap": "rubber-seafoam",
+  "straps": [
+   "rubber-seafoam",
+   "bracelet-steel",
+   "rubber-black"
+  ],
+  "blurb": "A pale green dial under a steel-grey bezel. The summer one.",
+  "look": {
+   "case": "steel",
+   "dial": "#A9D8C5",
+   "indices": "dots",
+   "hands": "sword",
+   "handColor": "steel",
+   "bezel": "dive",
+   "bezelColor": "#4A5560",
+   "date": 6,
+   "lume": true
+  }
+ },
+ {
+  "id": "transit-40-charcoal",
+  "collection": "transit",
+  "name": "Transit 40 GMT",
+  "variant": "Charcoal",
+  "swatch": "#2B2E36",
+  "price": 29500000,
+  "size": 40,
+  "thickness": 11.8,
+  "lug": 47.5,
+  "lugWidth": 20,
+  "wr": 200,
+  "movement": "automatic",
+  "caliber": "S2",
+  "stock": 6,
+  "tags": [
+   "new"
+  ],
+  "added": 8,
+  "strap": "bracelet-steel",
+  "straps": [
+   "bracelet-steel",
+   "leather-black",
+   "fabric-navy",
+   "rubber-black"
+  ],
+  "blurb": "Local time on the main hands, home time on the orange one. Set either without stopping the watch.",
+  "look": {
+   "case": "steel",
+   "dial": "#2B2E36",
+   "indices": "baton",
+   "hands": "baton",
+   "handColor": "steel",
+   "bezel": "gmt",
+   "bezelColor": "#14161B",
+   "accent": "#F26B3A",
+   "gmt": true,
+   "date": 3,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "transit-40-polar",
+  "collection": "transit",
+  "name": "Transit 40 GMT",
+  "variant": "Polar white",
+  "swatch": "#F2F3F4",
+  "price": 29500000,
+  "size": 40,
+  "thickness": 11.8,
+  "lug": 47.5,
+  "lugWidth": 20,
+  "wr": 200,
+  "movement": "automatic",
+  "caliber": "S2",
+  "stock": 5,
+  "tags": [],
+  "added": 5,
+  "strap": "fabric-navy",
+  "straps": [
+   "fabric-navy",
+   "bracelet-steel",
+   "leather-navy",
+   "rubber-navy"
+  ],
+  "blurb": "A white dial that stays readable in any light, with a blue 24-hour bezel.",
+  "look": {
+   "case": "steel",
+   "dial": "#F2F3F4",
+   "indices": "baton",
+   "hands": "baton",
+   "handColor": "black",
+   "bezel": "gmt",
+   "bezelColor": "#1B2C6B",
+   "accent": "#E4572E",
+   "gmt": true,
+   "date": 3,
+   "lume": true
+  }
+ },
+ {
+  "id": "vesper-41-panda",
+  "collection": "vesper",
+  "name": "Vesper 41 Chronograph",
+  "variant": "Cream and black",
+  "swatch": "#EFEAE0",
+  "price": 38500000,
+  "size": 41,
+  "thickness": 13.9,
+  "lug": 48.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S3",
+  "stock": 4,
+  "tags": [
+   "bestseller"
+  ],
+  "added": 6,
+  "strap": "leather-black",
+  "straps": [
+   "leather-black",
+   "leather-tan",
+   "bracelet-steel"
+  ],
+  "blurb": "A cream dial with three black registers. The classic racing layout.",
+  "look": {
+   "case": "steel",
+   "dial": "#EFEAE0",
+   "indices": "baton",
+   "hands": "baton",
+   "handColor": "black",
+   "subdial": "#1A1B1F",
+   "chrono": true,
+   "accent": "#D9372A",
+   "lume": true
+  }
+ },
+ {
+  "id": "vesper-41-reverse",
+  "collection": "vesper",
+  "name": "Vesper 41 Chronograph",
+  "variant": "Black and silver",
+  "swatch": "#1A1B1F",
+  "price": 38500000,
+  "size": 41,
+  "thickness": 13.9,
+  "lug": 48.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S3",
+  "stock": 8,
+  "tags": [],
+  "added": 3,
+  "strap": "bracelet-steel",
+  "straps": [
+   "bracelet-steel",
+   "leather-black",
+   "leather-espresso"
+  ],
+  "blurb": "Black dial, silver registers, steel bracelet. Sharp from across a room.",
+  "look": {
+   "case": "steel",
+   "dial": "#1A1B1F",
+   "indices": "baton",
+   "hands": "baton",
+   "handColor": "steel",
+   "subdial": "#D5D8DE",
+   "chrono": true,
+   "accent": "#F28C28",
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "vesper-41-evening",
+  "collection": "vesper",
+  "name": "Vesper 41 Chronograph",
+  "variant": "Evening blue",
+  "swatch": "#1E3266",
+  "price": 41000000,
+  "size": 41,
+  "thickness": 13.9,
+  "lug": 48.5,
+  "lugWidth": 20,
+  "wr": 100,
+  "movement": "automatic",
+  "caliber": "S3",
+  "stock": 2,
+  "tags": [
+   "new"
+  ],
+  "added": 10,
+  "strap": "leather-tan",
+  "straps": [
+   "leather-tan",
+   "leather-navy",
+   "bracelet-steel"
+  ],
+  "blurb": "A gold-tone case around a deep blue dial. The dressiest chronograph we make.",
+  "look": {
+   "case": "gilt",
+   "dial": "#1E3266",
+   "indices": "baton",
+   "indexColor": "gilt",
+   "hands": "baton",
+   "handColor": "gilt",
+   "subdial": "#14224A",
+   "chrono": true,
+   "lume": true,
+   "finish": "sunray"
+  }
+ },
+ {
+  "id": "lyra-34-pearl",
+  "collection": "lyra",
+  "name": "Lyra 34",
+  "variant": "Pearl",
+  "swatch": "#F3EFE8",
+  "price": 7600000,
+  "size": 34,
+  "thickness": 6.8,
+  "lug": 40,
+  "lugWidth": 16,
+  "wr": 30,
+  "movement": "quartz",
+  "caliber": "Q1",
+  "stock": 18,
+  "tags": [
+   "bestseller"
+  ],
+  "added": 2,
+  "strap": "mesh-steel",
+  "straps": [
+   "mesh-steel",
+   "leather-black",
+   "leather-blush",
+   "leather-stone"
+  ],
+  "blurb": "A pearl-white dial with hairline markers on a fine steel mesh.",
+  "look": {
+   "case": "steel",
+   "dial": "#F3EFE8",
+   "indices": "stick",
+   "hands": "leaf",
+   "handColor": "steel"
+  }
+ },
+ {
+  "id": "lyra-34-blush",
+  "collection": "lyra",
+  "name": "Lyra 34",
+  "variant": "Blush",
+  "swatch": "#E7C8BD",
+  "price": 8200000,
+  "size": 34,
+  "thickness": 6.8,
+  "lug": 40,
+  "lugWidth": 16,
+  "wr": 30,
+  "movement": "quartz",
+  "caliber": "Q1",
+  "stock": 10,
+  "tags": [
+   "new"
+  ],
+  "added": 7,
+  "strap": "leather-blush",
+  "straps": [
+   "leather-blush",
+   "mesh-gilt",
+   "leather-stone",
+   "leather-black"
+  ],
+  "blurb": "A soft pink dial in a gold-tone case. Warm without being loud.",
+  "look": {
+   "case": "gilt",
+   "dial": "#E7C8BD",
+   "indices": "stick",
+   "indexColor": "gilt",
+   "hands": "leaf",
+   "handColor": "gilt"
+  }
+ },
+ {
+  "id": "lyra-34-night",
+  "collection": "lyra",
+  "name": "Lyra 34",
+  "variant": "Night",
+  "swatch": "#15171D",
+  "price": 7600000,
+  "size": 34,
+  "thickness": 6.8,
+  "lug": 40,
+  "lugWidth": 16,
+  "wr": 30,
+  "movement": "quartz",
+  "caliber": "Q1",
+  "stock": 0,
+  "tags": [],
+  "added": 1,
+  "strap": "leather-black",
+  "straps": [
+   "leather-black",
+   "mesh-steel",
+   "leather-stone"
+  ],
+  "blurb": "Black dial, black strap, steel case. The slimmest watch in the shop.",
+  "look": {
+   "case": "steel",
+   "dial": "#15171D",
+   "indices": "stick",
+   "hands": "leaf",
+   "handColor": "steel"
+  }
+ },
+ {
+  "id": "almanac-38-opaline",
+  "collection": "almanac",
+  "name": "Almanac 38 Moon Phase",
+  "variant": "Silver opaline",
+  "swatch": "#E9E8E3",
+  "price": 44000000,
+  "size": 38,
+  "thickness": 9.9,
+  "lug": 45,
+  "lugWidth": 19,
+  "wr": 50,
+  "movement": "manual",
+  "caliber": "S4",
+  "stock": 3,
+  "tags": [],
+  "added": 4,
+  "strap": "leather-espresso",
+  "straps": [
+   "leather-espresso",
+   "leather-black",
+   "leather-navy"
+  ],
+  "blurb": "Blued numerals on a silver dial, with the moon at six. Wind it each weekend.",
+  "look": {
+   "case": "steel",
+   "dial": "#E9E8E3",
+   "indices": "numerals",
+   "indexColor": "blued",
+   "hands": "leaf",
+   "handColor": "blued",
+   "moon": true,
+   "seconds": false
+  }
+ },
+ {
+  "id": "almanac-38-nightsky",
+  "collection": "almanac",
+  "name": "Almanac 38 Moon Phase",
+  "variant": "Night sky",
+  "swatch": "#101B4D",
+  "price": 51000000,
+  "size": 38,
+  "thickness": 9.9,
+  "lug": 45,
+  "lugWidth": 19,
+  "wr": 50,
+  "movement": "manual",
+  "caliber": "S4",
+  "stock": 2,
+  "tags": [
+   "new"
+  ],
+  "added": 11,
+  "strap": "leather-navy",
+  "straps": [
+   "leather-navy",
+   "leather-black",
+   "leather-espresso"
+  ],
+  "blurb": "A deep blue dial scattered with stars, in a gold-tone case. Our namesake.",
+  "look": {
+   "case": "gilt",
+   "dial": "#101B4D",
+   "indices": "numerals",
+   "indexColor": "gilt",
+   "hands": "leaf",
+   "handColor": "gilt",
+   "moon": true,
+   "stars": true,
+   "seconds": false
+  }
+ }
+];

@@ -1,0 +1,8 @@
+{
+  "port": 8080,
+  "adminPassword": "choose-a-long-password",
+  "siteUrl": "https://your-domain.uz/",
+  "payme": { "merchantId": "", "key": "", "test": true },
+  "click": { "serviceId": "", "merchantId": "", "secretKey": "" },
+  "telegram": { "botToken": "", "chatId": "" }
+}

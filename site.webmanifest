@@ -1,0 +1,10 @@
+{
+  "name": "Star Time",
+  "short_name": "Star Time",
+  "description": "Watch store: automatic, hand-wound and quartz watches.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6F6F4",
+  "theme_color": "#0E0F12",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
