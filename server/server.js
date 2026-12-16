@@ -292,4 +292,4 @@ const server = http.createServer((req, res) => {
   if (!full.startsWith(ROOT + path.sep) || full.startsWith(path.join(ROOT, 'server')) || path.basename(full).startsWith('.')) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
   fs.readFile(full, (err, buf) => err ? send(res, 404, 'Not found', 'text/plain; charset=utf-8') : send(res, 200, buf, TYPES[path.extname(full)] || 'application/octet-stream'));
 });
-server.listen(cfg.port, '0.0.0.0', () => console.log('Star Time is running at http://localhost:' + cfg.port + '   (admin: http://localhost:' + cfg.port + '/#admin)'));
+server.listen(cfg.port, E.HOST || '0.0.0.0', () => console.log('Star Time is running at http://localhost:' + cfg.port + '   (admin: http://localhost:' + cfg.port + '/#admin)'));

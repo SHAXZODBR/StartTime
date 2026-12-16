@@ -55,30 +55,33 @@ Railway is a paid service (a small monthly plan). Check its current prices befor
 A VPS from a local hosting company keeps customer data on servers inside Uzbekistan (see the note
 on personal data below) and gives the fastest speed for local customers.
 
-```
-# on the server (Ubuntu), once
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs caddy
-sudo mkdir -p /opt/star-time /var/lib/star-time
-# copy the star-time folder into /opt/star-time, then create /etc/systemd/system/star-time.service:
+Buy a VPS with **Ubuntu 24.04** (1 GB of memory is enough to start). Then, on your own computer,
+open Terminal in the `star-time` folder and run:
 
-[Unit]
-Description=Star Time
-After=network.target
-[Service]
-WorkingDirectory=/opt/star-time
-ExecStart=/usr/bin/node server/server.js
-Environment=PORT=8080 DATA_DIR=/var/lib/star-time ADMIN_PASSWORD=change-me SITE_URL=https://startime.uz/
-Restart=always
-[Install]
-WantedBy=multi-user.target
-
-sudo systemctl enable --now star-time
-# /etc/caddy/Caddyfile  (Caddy gets the HTTPS certificate by itself)
-startime.uz {
-    reverse_proxy localhost:8080
-}
-sudo systemctl reload caddy
 ```
+bash deploy.sh <server-ip> startime.uz
+```
+
+It asks for the server's root password once (to install a login key), sends the site, and sets
+everything up: Node.js, the shop as a service that restarts by itself, Caddy with automatic HTTPS,
+a firewall, and a daily copy of orders and photos. Without a domain yet, leave the domain out and
+the site opens at `http://<server-ip>` for a first look.
+
+After any change to the site, run `bash deploy.sh` again. Orders, photos and settings live outside
+the site folder on the server (`/var/lib/star-time`, `/etc/star-time/env`) and are never replaced.
+
+Point the domain at the server: in the registrar's DNS settings add two **A** records, `@` and
+`www`, both with the server's IP address. HTTPS turns on by itself a few minutes later.
+
+On the server (`ssh root@<server-ip>`):
+
+| Command | What it does |
+| --- | --- |
+| `star-time password` | shows the admin password |
+| `star-time settings` | opens the settings file (Payme, Click, Telegram keys), then restarts |
+| `star-time logs` | shows the latest server messages |
+| `star-time status` | shows whether the shop and web server are running |
+| `star-time backup` | makes a copy of orders and photos now |
 
 Docker also works anywhere: `docker build -f server/Dockerfile -t star-time .` then
 `docker run -d -p 8080:8080 -v startime-data:/data -e ADMIN_PASSWORD=... star-time`.
