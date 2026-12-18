@@ -166,8 +166,19 @@
     if (k.indexOf(', ') > 0) { var ch = false, out = k.split(', ').map(function (p) { var r = ST.t(p); if (r !== p) ch = true; return r; }); if (ch) return out.join(', '); }
     return k;
   };
+  /* A text the owner types in an admin form (a colour name, a description, a strap name, an address line) is saved
+     for the language the admin is in. The first text ever typed is the base: it shows in every language until that
+     language gets its own. Returns the base to keep in the data. */
+  ST.locSet = function (base, v) {
+    base = norm(base || ''); v = norm(v || '');
+    if (!v || !base) return v || base;
+    var T = (ST.texts[ST.lang] = ST.texts[ST.lang] || {});
+    delete T[base];
+    if (v !== ST.t(base)) T[base] = v;
+    return base;
+  };
   var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  function skip(el) { var n = el.nodeName; return n === 'svg' || n === 'SCRIPT' || n === 'STYLE' || n === 'TEXTAREA' || el.id === 'edit-pop' || el.id === 'edit-bar' || (el.getAttribute && el.getAttribute('data-route') === 'admin'); }
+  function skip(el) { var n = el.nodeName; return n === 'svg' || n === 'SCRIPT' || n === 'STYLE' || n === 'TEXTAREA' || el.id === 'edit-pop' || el.id === 'edit-bar' || (el.hasAttribute && el.hasAttribute('data-raw')); }   // data-raw: what customers and the owner typed, shown as it is
   function attrs(el) {
     ATTRS.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
@@ -176,7 +187,7 @@
     });
   }
   ST.textApply = function (root) {
-    if (!root || root.nodeType !== 1 || (root.closest && root.closest('svg, [data-route="admin"], #edit-pop, #edit-bar'))) return;
+    if (!root || root.nodeType !== 1 || (root.closest && root.closest('svg, [data-raw], #edit-pop, #edit-bar'))) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : (skip(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); } }), n, key, val, m;
     if (root.hasAttribute) attrs(root);
     while ((n = w.nextNode())) {
