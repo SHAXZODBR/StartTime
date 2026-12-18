@@ -144,7 +144,7 @@
   function pickLang() {
     var codes = C.languages.map(function (l) { return l[0]; }), saved = store.get('lang', ''), i, n;
     if (codes.indexOf(saved) > -1) return saved;
-    var nav = (navigator.languages || [navigator.language || '']);
+    var nav = C.followBrowserLanguage ? (navigator.languages || [navigator.language || '']) : [];
     for (i = 0; i < nav.length; i++) { n = String(nav[i]).slice(0, 2).toLowerCase(); if (codes.indexOf(n) > -1) return n; }
     return codes.indexOf(C.defaultLang) > -1 ? C.defaultLang : 'en';
   }

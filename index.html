@@ -6,8 +6,7 @@
 <title>Star Time watch store</title>
 <meta name="claude:search" content="Star Time is an online watch store with a home page, a filterable shop, product pages, a bag, checkout, wish list, comparison, journal and support pages. Visitors browse six watch collections, choose straps and engraving, and place an order. Every watch is drawn live and shows the visitor's real time, on a clean light design with a dark mode. Prices are in Uzbek so'm with Payme and Click at checkout, and an admin page adds, edits and removes watches. Also called a watch shop, e-commerce storefront or online boutique.">
 <meta name="description" content="Star Time sells automatic, hand-wound and quartz watches with a five-year warranty, free insured shipping and 30-day returns. Every watch on this site shows your time, live.">
-<meta name="theme-color" content="#F6F6F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0E11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="theme-color" content="#F6F6F4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Star Time">
 <meta property="og:title" content="Star Time watches">
@@ -18,7 +17,10 @@
 <link rel="stylesheet" href="css/styles.css">
 <script>
 /* apply a saved theme before first paint */
-try { var t = localStorage.getItem('st.theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+/* The site opens light for everyone. A visitor who switches to dark keeps dark on this device. */
+var t = 'light'; try { if (localStorage.getItem('st.theme') === 'dark') t = 'dark'; } catch (e) {}
+document.documentElement.setAttribute('data-theme', t);
+if (t === 'dark') document.getElementById('theme-color').setAttribute('content', '#0D0E11');
 </script>
 <script type="application/ld+json" id="ld-org">{"@context":"https://schema.org","@type":"JewelryStore","name":"Star Time","description":"Watch store selling automatic, hand-wound and quartz watches."}</script>
 </head>

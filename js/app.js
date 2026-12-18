@@ -73,7 +73,7 @@
     'close-sheet': function (el) { ui.close(el.getAttribute('data-id')); },
     'toggle-mega': function () { ui.mega(); },
     'lang': function (el) { ST.setLang(el.getAttribute('data-v')); },
-    'toggle-theme': function () { var t = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); ST.store.set('theme', t); try { localStorage.setItem('st.theme', t); } catch (e) {} },
+    'toggle-theme': function () { var t = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); ST.store.set('theme', t); try { localStorage.setItem('st.theme', t); } catch (e) {} var m = document.getElementById('theme-color'); if (m) m.setAttribute('content', t === 'dark' ? '#0D0E11' : '#F6F6F4'); },
     'toggle-wish': function (el) { var on = ST.toggleList('wishlist', el.getAttribute('data-id')); ui.toast(on ? 'Saved to your wish list.' : 'Removed from your wish list.', on ? { href: '#wishlist', text: 'View' } : null); },
     'toggle-compare': function (el) { var on = ST.toggleList('compare', el.getAttribute('data-id'), 4); if (on === null) return; ui.toast(on ? 'Added to comparison (' + S.compare.length + ' of 4).' : 'Removed from comparison.', on ? { href: '#compare', text: 'Compare' } : null); },
     'quick-add': function (el) { var p = ST.productById(el.getAttribute('data-id')); if (ST.cart.add(p.id)) ui.toast(p.name + ' added to your bag.', { action: 'open-cart', text: 'View bag' }); },

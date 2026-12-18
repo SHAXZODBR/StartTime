@@ -13,7 +13,8 @@
     /* Languages. English is the source text. Russian and Uzbek live in js/lang-ru.js and js/lang-uz.js,
        and the owner can change any of them from the admin (Texts tab). */
     languages: [['uz', 'O\u02BBzbekcha', 'UZ'], ['ru', '\u0420\u0443\u0441\u0441\u043A\u0438\u0439', 'RU'], ['en', 'English', 'EN']],
-    defaultLang: 'ru',          // used when the visitor's browser is in none of the three
+    defaultLang: 'ru',          // the language every new visitor sees first
+    followBrowserLanguage: false,   // true: a new visitor whose browser is in Uzbek or English starts in that language instead
     money: { en: ' so\u2019m', ru: ' \u0441\u0443\u043C', uz: ' so\u02BBm' },
     locales: { en: 'en-GB', ru: 'ru-RU', uz: 'uz-Latn-UZ' },
     freeShippingOver: 3000000,
