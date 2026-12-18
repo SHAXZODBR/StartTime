@@ -129,7 +129,7 @@
   function editBar(on) {
     var b = U.$('#edit-bar'); ST.editing = on; document.body.classList.toggle('editing', on);
     if (!on) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('div'); b.id = 'edit-bar'; b.className = 'edit-bar'; b.innerHTML = '<span>Text editing is on. Click any words to change them.</span><button class="btn btn-sm" data-edit="done">Done</button>'; document.body.appendChild(b); }
+    if (!b) { b = document.createElement('div'); b.id = 'edit-bar'; b.className = 'edit-bar'; b.innerHTML = '<span>Text editing is on. Click any words to change them. Click a watch to open its page.</span><button class="btn btn-sm" data-edit="done">Done</button>'; document.body.appendChild(b); }
   }
   function textAt(e) {
     var n = null, r, w, x;
@@ -159,8 +159,10 @@
     if (done) { editBar(false); ui.toast('Text editing is off.'); return; }
     if (!ST.editing || !e.target.closest || e.target.closest('#edit-pop, #edit-bar, [data-route="admin"], .toasts, .cookie')) return;
     var n = textAt(e); if (!n) return;
+    var locked = n.parentNode.closest(LOCKED) || /(so[’'ʻ]m|сум)\s*$/.test(ST.norm(n.nodeValue)) || ST.isPattern(n.__k || ST.norm(n.nodeValue));
+    if (locked && e.target.closest('a[href]')) return;   // a watch card, a breadcrumb: nothing to edit here, so the link just opens
     e.preventDefault(); e.stopPropagation();
-    if (n.parentNode.closest(LOCKED) || /(so[’'ʻ]m|сум)\s*$/.test(ST.norm(n.nodeValue)) || ST.isPattern(n.__k || ST.norm(n.nodeValue))) { ui.toast('This text has a price, a number or a name that changes by itself, so it is locked. Prices and names are changed in the admin: Watches and Settings.'); return; }
+    if (locked) { ui.toast('This text has a price, a number or a name that changes by itself, so it is locked. Prices and names are changed in the admin: Watches and Settings.'); return; }
     editPop(n, e.target.closest('a[href], button'));
   }, true);
 
