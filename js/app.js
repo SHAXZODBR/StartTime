@@ -29,8 +29,21 @@
   }
   ST.rerender = render;
   function visible(el) { if (!el) return false; var b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0; }
+  /* Visit counting, only with the Star Time server. No cookies; the server keeps counts, not people.
+     The owner's own visits while signed in to the admin are not counted. */
+  var counted = false;
+  function count(r) {
+    if (!ST.server || r[0] === 'admin' || r[0] === 'notfound') return;
+    try { if (sessionStorage.getItem('st.token')) return; } catch (e) {}
+    var page = r[0] === 'watch' ? 'watch-' + r[1] : r[0] === 'collection' ? 'collection-' + r[1] : r[0] === 'article' ? 'journal-' + r[1] : r[0];
+    var src = ''; try { src = counted ? '' : decodeURIComponent((/[?&]utm_source=([^&#]*)/.exec(location.search) || [])[1] || ''); } catch (e) {}
+    var body = JSON.stringify({ page: page, lang: ST.lang, w: window.innerWidth, ref: counted ? '' : document.referrer, src: src });
+    counted = true;
+    try { if (!(navigator.sendBeacon && navigator.sendBeacon(C.api + '/hit', body))) fetch(C.api + '/hit', { method: 'POST', body: body, keepalive: true }); } catch (e) {}
+  }
   function go(first) {
     var next = parse(), prev = current, key = location.hash || '#home';
+    count(next);
     ui.closeAll(true);
     function paint() {
       render();

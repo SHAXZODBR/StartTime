@@ -6,13 +6,13 @@
   'use strict';
   var ST = window.ST, C = ST.config, U = ST.u, ui = ST.ui, W = ST.watch, S = ST.state;
   var V = (ST.views = ST.views || {});
-  var A = { tab: 'watches', draft: null, base: null, lang: '', isNew: false, q: '', orders: null, messages: null, logo: null };
+  var A = { tab: 'watches', draft: null, base: null, lang: '', isNew: false, q: '', orders: null, messages: null, logo: null, stats: null, range: 30 };
   var t = function (k) { return ST.t(k); };
   function saveTexts() { ST.custom.texts = ST.texts; return ST.saveCustom(); }
 
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function authed() { return ST.server ? !!ss('st.token') : ss('st.admin') === '1'; }
-  function signOut() { ss('st.token', null); ss('st.admin', null); A.orders = A.messages = null; editBar(false); }
+  function signOut() { ss('st.token', null); ss('st.admin', null); A.orders = A.messages = A.stats = null; editBar(false); }
   function fail(e) { if (e && e.status === 401) { signOut(); ST.rerender(); ui.toast('Your session ended. Sign in again.'); } else ui.toast('That did not save: ' + (e && e.message ? e.message : 'no connection') + '.'); }
   function saveCatalog() {
     if (ST.server) return ST.api('/catalog', { method: 'PUT', body: { products: ST.products } });
@@ -31,7 +31,7 @@
   function chk(name, label, on, val) { return '<label class="check"><input type="checkbox" name="' + name + '"' + (val ? ' value="' + val + '"' : '') + (on ? ' checked' : '') + '><span>' + label + '</span></label>'; }
 
   function tabs() {
-    var t = [['watches', 'Watches (' + ST.products.length + ')'], ['orders', 'Orders'], ['settings', 'Settings'], ['texts', 'Texts'], ['publish', ST.server ? 'Connection' : 'Publish']];
+    var t = [['watches', 'Watches (' + ST.products.length + ')'], ['orders', 'Orders'], ['stats', 'Statistics'], ['settings', 'Settings'], ['texts', 'Texts'], ['publish', ST.server ? 'Connection' : 'Publish']];
     return '<div class="admin-bar"><div class="tabs" role="group" aria-label="Admin sections" style="margin:0">' + t.map(function (x) { return '<button data-adm="tab" data-v="' + x[0] + '" aria-pressed="' + (A.tab === x[0] || (A.tab === 'edit' && x[0] === 'watches')) + '">' + x[1] + '</button>'; }).join('') + '</div><div class="row"><span class="small muted">' + (ST.server ? 'Connected to the server. Changes are live.' : 'Static mode. Changes stay in this browser until you publish.') + '</span><button class="link small" data-adm="signout">Sign out</button></div></div>';
   }
 
@@ -186,6 +186,40 @@
     Promise.all([ST.api('/orders'), ST.api('/messages').catch(function () { return { messages: [] }; })]).then(function (r) { A.orders = r[0].orders || []; A.messages = r[1].messages || []; if (A.tab === 'orders') ST.rerender(); }).catch(fail);
   }
 
+  /* ---------- statistics: visitors, pages, sources, orders ---------- */
+  var PAGES = { home: 'Home page', shop: 'All watches', bag: 'Bag', checkout: 'Checkout', 'order-confirmed': 'Order confirmed', wishlist: 'Wishlist', compare: 'Compare', account: 'Account', 'track-order': 'Track an order', finder: 'Watch finder', about: 'About', service: 'Service', boutique: 'Boutique', contact: 'Contact', faq: 'Questions', shipping: 'Delivery', warranty: 'Warranty', privacy: 'Privacy', terms: 'Terms', journal: 'Journal', other: 'Other pages' };
+  function pageName(k) {
+    var m, p, c;
+    if ((m = /^watch-(.+)$/.exec(k))) { p = ST.productById(m[1]); return p ? p.name + ', ' + p.variant : 'Other pages'; }
+    if ((m = /^collection-(.+)$/.exec(k))) { c = ST.collectionById(m[1]); return 'Collection: ' + (c ? c.name : m[1]); }
+    if ((m = /^journal-(.+)$/.exec(k))) return 'Article: ' + m[1].replace(/-/g, ' ');
+    return PAGES[k] || 'Other pages';
+  }
+  var SOURCES = { direct: 'Direct or from a messenger', other: 'Other sites' }, DEVICES = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, LANGS = { uz: 'Uzbek', ru: 'Russian', en: 'English', other: 'Other' };
+  function statList(title, map, name, raw) {
+    var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 10), top = keys.length ? map[keys[0]] : 1;
+    return '<div><h3>' + title + '</h3><div class="st-list">' + (keys.length ? keys.map(function (k) { var known = name(k); return '<div class="st-row"><span' + (raw && known === k ? ' data-raw' : '') + '>' + U.esc(known) + '</span><span class="st-n">' + map[k] + '</span><u style="width:' + Math.max(2, Math.round(map[k] / top * 100)) + '%"></u></div>'; }).join('') : '<p class="muted small">No visits in this period yet.</p>') + '</div></div>';
+  }
+  function statsView() {
+    if (!ST.server) return '<p class="note" style="margin-top:8px">Statistics are collected by the Star Time server. This site is running without it.</p>';
+    if (!A.stats) return '<p class="muted" style="padding:24px 0">Loading statistics…</p>';
+    var days = A.stats.days.slice(-A.range), sum = { views: 0, visitors: 0, orders: 0, total: 0, pages: {}, sources: {}, devices: {}, langs: {} }, max = 1, today = A.stats.days[A.stats.days.length - 1];
+    days.forEach(function (d) {
+      sum.views += d.views; sum.visitors += d.visitors; sum.orders += d.orders; sum.total += d.total; if (d.visitors > max) max = d.visitors;
+      ['pages', 'sources', 'devices', 'langs'].forEach(function (g) { Object.keys(d[g]).forEach(function (k) { sum[g][k] = (sum[g][k] || 0) + d[g][k]; }); });
+    });
+    var when = function (d) { return U.day(new Date(d.day + 'T12:00:00')); };
+    return '<div class="admin-bar" style="margin-bottom:0"><div class="tabs" role="group" aria-label="Period" style="margin:0">' + [7, 30, 90].map(function (n) { return '<button data-adm="range" data-v="' + n + '" aria-pressed="' + (A.range === n) + '">' + n + ' days</button>'; }).join('') + '</div><button class="link small" data-adm="stats-refresh">Refresh</button></div>' +
+      '<div class="kpis"><div class="kpi"><b>' + sum.visitors + '</b><span>Visitors</span><span class="small muted">Today: ' + today.visitors + '</span></div><div class="kpi"><b>' + sum.views + '</b><span>Page views</span><span class="small muted">Today: ' + today.views + '</span></div><div class="kpi"><b>' + sum.orders + '</b><span>Orders</span><span class="small muted">Today: ' + today.orders + '</span></div><div class="kpi"><b>' + U.money(sum.total) + '</b><span>Value of orders</span></div><div class="kpi"><b>' + (sum.visitors ? (Math.round(sum.orders / sum.visitors * 1000) / 10) : 0) + '</b><span>Orders per 100 visitors</span></div></div>' +
+      '<h3>Visitors by day</h3><div class="st-bars" data-raw>' + days.map(function (d) { return '<i class="' + (d.visitors ? '' : 'zero') + '" style="height:' + (d.visitors ? Math.max(3, Math.round(d.visitors / max * 100)) : 1) + '%" title="' + U.esc(when(d)) + ': ' + d.visitors + '"></i>'; }).join('') + '</div><div class="st-axis" data-raw><span>' + U.esc(when(days[0])) + '</span><span>' + U.esc(when(days[days.length - 1])) + '</span></div>' +
+      '<div class="st-grid">' + statList('Most viewed pages', sum.pages, pageName) + statList('Where visitors came from', sum.sources, function (k) { return SOURCES[k] || k; }, true) + statList('Devices', sum.devices, function (k) { return DEVICES[k] || k; }) + statList('Languages', sum.langs, function (k) { return LANGS[k] || k; }) + '</div>' +
+      '<p class="note" style="margin-top:36px">A visitor is counted once a day, without cookies and without keeping who they are. Your own visits while you are signed in here are not counted. Customers’ names and phones are in the Orders tab.</p>';
+  }
+  function loadStats(force) {
+    if (!ST.server || (A.stats && !force)) return;
+    ST.api('/stats').then(function (r) { A.stats = r; if (A.tab === 'stats') ST.rerender(); }).catch(fail);
+  }
+
   /* ---------- publish / connection ---------- */
   function publishView() {
     if (ST.server) {
@@ -206,16 +240,19 @@
       });
     } };
     if (A.tab === 'orders') loadOrders();
+    if (A.tab === 'stats') loadStats();
     if (A.tab === 'edit' && A.draft && A.lang && A.lang !== ST.lang && !A.isNew) { A.draft.variant = t(A.base.variant); A.draft.blurb = t(A.base.blurb); }
     A.lang = ST.lang;
-    var body = A.tab === 'edit' ? editorView() : A.tab === 'orders' ? ordersView() : A.tab === 'publish' ? publishView() : A.tab === 'settings' ? settingsView() : A.tab === 'texts' ? textsView() : listView();
+    var body = A.tab === 'edit' ? editorView() : A.tab === 'orders' ? ordersView() : A.tab === 'publish' ? publishView() : A.tab === 'settings' ? settingsView() : A.tab === 'texts' ? textsView() : A.tab === 'stats' ? statsView() : listView();
     var h = '<div class="wrap"><header class="page-head" style="padding-bottom:0"><h1 class="h-lg">' + (A.tab === 'edit' ? (A.isNew ? 'Add a watch' : 'Edit ' + U.esc(A.draft.name)) : 'Store admin') + '</h1></header>' + tabs() + body + '</div>';
     return { title: 'Store admin', html: h, mount: function (root) {
       function go(tab) { A.tab = tab; ST.rerender(); window.scrollTo(0, 0); }
       root.addEventListener('click', function (e) {
         var b = e.target.closest('[data-adm]'); if (!b) return;
         var act = b.getAttribute('data-adm'), tr = b.closest('tr'), p = tr ? ST.productById(tr.getAttribute('data-id')) : null;
-        if (act === 'tab') { A.logo = null; go(b.getAttribute('data-v')); }
+        if (act === 'tab') { A.logo = null; if (b.getAttribute('data-v') === 'stats') A.stats = null; go(b.getAttribute('data-v')); }
+        if (act === 'range') { A.range = +b.getAttribute('data-v'); ST.rerender(); }
+        if (act === 'stats-refresh') { A.stats = null; ST.rerender(); }
         if (act === 'editon') { editBar(true); location.hash = '#home'; }
         if (act === 'textreset') { var tl = ST.texts[ST.lang]; delete tl[Object.keys(tl)[+b.getAttribute('data-i')]]; ST.custom.texts = ST.texts; ST.saveCustom().then(function () { ST.textApply(document.body); ST.rerender(); }).catch(fail); }
         if (act === 'logo-remove') { A.logo = ''; U.$('#logo-box').innerHTML = '<span class="muted small">Logo removed. Press Save settings to keep this.</span>'; }

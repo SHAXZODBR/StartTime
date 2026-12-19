@@ -178,6 +178,37 @@
     ['Not paid', 'Не оплачен', 'Toʻlanmagan'],
     ['Messages and requests', 'Сообщения и заявки', 'Xabarlar va soʻrovlar'],
 
+    /* statistics */
+    ['Statistics', 'Статистика', 'Statistika'],
+    ['Loading statistics…', 'Загружаем статистику…', 'Statistika yuklanmoqda…'],
+    ['Statistics are collected by the Star Time server. This site is running without it.', 'Статистику собирает сервер Star Time. Сейчас сайт работает без него.', 'Statistikani Star Time serveri yigʻadi. Hozir sayt serversiz ishlamoqda.'],
+    ['Period', 'Период', 'Davr'],
+    ['7 days', '7 дней', '7 kun'], ['30 days', '30 дней', '30 kun'], ['90 days', '90 дней', '90 kun'],
+    ['Refresh', 'Обновить', 'Yangilash'],
+    ['Visitors', 'Посетители', 'Tashrif buyuruvchilar'],
+    ['Page views', 'Просмотры страниц', 'Sahifa koʻrishlar'],
+    ['Value of orders', 'Сумма заказов', 'Buyurtmalar summasi'],
+    ['Orders per 100 visitors', 'Заказов на 100 посетителей', 'Har 100 tashrifga buyurtmalar'],
+    ['Visitors by day', 'Посетители по дням', 'Kunlar boʻyicha tashriflar'],
+    ['Most viewed pages', 'Самые просматриваемые страницы', 'Eng koʻp koʻrilgan sahifalar'],
+    ['Where visitors came from', 'Откуда пришли посетители', 'Tashrif buyuruvchilar qayerdan kelgan'],
+    ['Devices', 'Устройства', 'Qurilmalar'],
+    ['Languages', 'Языки', 'Tillar'],
+    ['Tablet', 'Планшет', 'Planshet'],
+    ['Computer', 'Компьютер', 'Kompyuter'],
+    ['Direct or from a messenger', 'Напрямую или из мессенджера', 'Toʻgʻridan-toʻgʻri yoki messenjerdan'],
+    ['Other sites', 'Другие сайты', 'Boshqa saytlar'],
+    ['Other', 'Другое', 'Boshqa'],
+    ['Uzbek', 'Узбекский', 'Oʻzbekcha'], ['Russian', 'Русский', 'Ruscha'], ['English', 'Английский', 'Inglizcha'],
+    ['No visits in this period yet.', 'За этот период посещений пока нет.', 'Bu davrda hozircha tashriflar yoʻq.'],
+    ['A visitor is counted once a day, without cookies and without keeping who they are. Your own visits while you are signed in here are not counted. Customers’ names and phones are in the Orders tab.', 'Посетитель считается один раз в день, без cookie и без сохранения данных о том, кто он. Ваши собственные посещения, пока вы вошли сюда, не считаются. Имена и телефоны покупателей находятся во вкладке «Заказы».', 'Tashrif buyuruvchi kuniga bir marta hisoblanadi, cookie fayllarisiz va kimligi saqlanmasdan. Bu yerga kirgan paytingizdagi oʻz tashriflaringiz hisoblanmaydi. Xaridorlarning ismi va telefoni «Buyurtmalar» boʻlimida.'],
+    ['Home page', 'Главная страница', 'Bosh sahifa'],
+    ['Order confirmed', 'Заказ оформлен', 'Buyurtma qabul qilindi'],
+    ['Wishlist', 'Избранное', 'Saralanganlar'],
+    ['Watch finder', 'Подбор часов', 'Soat tanlash'],
+    ['About', 'О нас', 'Biz haqimizda'],
+    ['Other pages', 'Другие страницы', 'Boshqa sahifalar'],
+
     /* connection */
     ['Catalogue', 'Каталог', 'Katalog'],
     ['Saved on the server. Every change you make here is live for all visitors at once.', 'Хранится на сервере. Каждое изменение здесь сразу видно всем посетителям.', 'Serverda saqlanadi. Bu yerdagi har bir oʻzgarish barcha tashrif buyuruvchilarga darhol koʻrinadi.'],
@@ -208,6 +239,9 @@
     ['Delivery option {1}', 'Способ доставки {1}', 'Yetkazib berish usuli {1}'],
     ['Strap {1}', 'Ремешок {1}', 'Tasma {1}'],
     ['Photo {1}', 'Фото {1}', 'Rasm {1}'],
+    ['Today: {1}', 'Сегодня: {1}', 'Bugun: {1}'],
+    ['Collection: {1}', 'Коллекция: {1}', 'Kolleksiya: {1}'],
+    ['Article: {1}', 'Статья: {1}', 'Maqola: {1}'],
     ['Edit {1}', 'Изменить: {1}', 'Oʻzgartirish: {1}']
   ];
   ['ru', 'uz'].forEach(function (L, i) {

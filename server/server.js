@@ -223,6 +223,55 @@ function login(req, body) {
 }
 function validProduct(p) { return p && (p.photos === undefined || (Array.isArray(p.photos) && p.photos.length <= 12 && p.photos.every(x => typeof x === 'string' && x.length < 400000))) && typeof p.id === 'string' && /^[a-z0-9-]{1,80}$/.test(p.id) && typeof p.name === 'string' && p.name && typeof p.price === 'number' && p.price > 0 && typeof p.stock === 'number' && p.stock >= 0 && p.look && typeof p.look.dial === 'string' && Array.isArray(p.straps) && Array.isArray(p.tags); }
 
+/* ---- visit statistics: counts only. No cookies, and nothing is kept that says who a visitor is. ----
+   A visitor is counted once a day by a short fingerprint of address + browser, mixed with a random value
+   that is thrown away at midnight. The address itself is never stored and one day cannot be linked to the next. */
+let stats = read('stats', { days: {}, today: null }), statsDirty = false;
+const shopDay = t => new Date((t ? +new Date(t) : Date.now()) + 5 * 3600 * 1000).toISOString().slice(0, 10);   // the shop's calendar day (UTC+5)
+const BOT = /bot|crawl|spider|slurp|preview|monitor|headless|lighthouse|curl|wget|python|scrapy|facebookexternalhit|whatsapp|^$/i;
+const PAGE = /^(home|shop|bag|checkout|order-confirmed|wishlist|compare|account|track-order|finder|about|service|boutique|contact|faq|shipping|warranty|privacy|terms|journal|(watch|collection|journal)-[a-z0-9-]{1,80})$/;
+const KNOWN = [[/google\./, 'Google'], [/yandex\.|ya\.ru/, 'Yandex'], [/instagram\./, 'Instagram'], [/(^|\.)t\.me$|telegram\./, 'Telegram'], [/facebook\.|fb\.com|fb\.me/, 'Facebook'], [/tiktok\./, 'TikTok'], [/youtube\.|youtu\.be/, 'YouTube'], [/bing\./, 'Bing'], [/olx\./, 'OLX']];
+function bump(map, key, cap) { if (!(key in map) && Object.keys(map).length >= cap) key = 'other'; map[key] = (map[key] || 0) + 1; }
+function cameFrom(body, host) {
+  const tag = String(body.src || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30);
+  let h = ''; try { h = new URL(String(body.ref || '')).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { h = ''; }
+  const name = v => { const k = KNOWN.find(x => x[0].test(v)); return k ? k[1] : v; };
+  if (tag) return name(tag + '.');
+  if (!h || h === String(host || '').toLowerCase().replace(/^www\./, '').replace(/:\d+$/, '')) return 'direct';
+  return name(h).slice(0, 60);
+}
+function hit(req, body) {
+  const ua = String(req.headers['user-agent'] || ''); if (BOT.test(ua)) return { ok: true };
+  const day = shopDay(); let t = stats.today;
+  if (!t || t.day !== day) t = stats.today = { day, salt: crypto.randomBytes(16).toString('hex'), seen: {} };
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+  const id = crypto.createHash('sha256').update(t.salt + ip + ua).digest('hex').slice(0, 16), first = !(id in t.seen);
+  if (first && Object.keys(t.seen).length >= 200000) return { ok: true };
+  t.seen[id] = (t.seen[id] || 0) + 1; if (t.seen[id] > 400) return { ok: true };   // one browser cannot inflate the numbers
+  const d = (stats.days[day] = stats.days[day] || { views: 0, visitors: 0, pages: {}, sources: {}, devices: {}, langs: {} });
+  const raw = String((body && body.page) || 'home').toLowerCase(), page = PAGE.test(raw) && (!raw.startsWith('watch-') || catalog.some(p => 'watch-' + p.id === raw)) ? raw : 'other';
+  d.views++; bump(d.pages, page, 120);
+  if (first) {
+    const w = +body.w || 0;
+    d.visitors++; bump(d.sources, cameFrom(body || {}, req.headers.host), 40);
+    bump(d.devices, w && w < 700 ? 'phone' : w && w < 1100 ? 'tablet' : 'computer', 4);
+    bump(d.langs, ['uz', 'ru', 'en'].includes(body.lang) ? body.lang : 'other', 4);
+  }
+  statsDirty = true; return { ok: true };
+}
+function saveStats() { if (!statsDirty) return; statsDirty = false; const keep = Object.keys(stats.days).sort().slice(-400), days = {}; keep.forEach(k => { days[k] = stats.days[k]; }); stats.days = days; try { write('stats', stats); } catch (e) { console.error(e); } }
+setInterval(saveStats, 15000).unref();
+['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { saveStats(); process.exit(0); }));
+function statsReport() {
+  const out = [], byDay = {};
+  orders.forEach(o => { if (o.status === 'cancelled') return; const k = shopDay(o.date), r = (byDay[k] = byDay[k] || { orders: 0, total: 0 }); r.orders++; r.total += o.total || 0; });
+  for (let i = 89; i >= 0; i--) {
+    const k = shopDay(Date.now() - i * 864e5), d = stats.days[k] || {}, o = byDay[k] || { orders: 0, total: 0 };
+    out.push({ day: k, views: d.views || 0, visitors: d.visitors || 0, pages: d.pages || {}, sources: d.sources || {}, devices: d.devices || {}, langs: d.langs || {}, orders: o.orders, total: o.total });
+  }
+  return { days: out };
+}
+
 /* ---- API ---- */
 function api(req, url, body) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method;
@@ -246,6 +295,7 @@ function api(req, url, body) {
     notify('New ' + form[1] + ' request\n' + Object.keys(data).map(k => k + ': ' + data[k]).join('\n'));
     return { ok: true };
   }
+  if (p === '/hit' && m === 'POST') return hit(req, body || {});
   if (p === '/payme' && m === 'POST') return handlePayme(req, body);
   if (p === '/click/prepare' && m === 'POST') return handleClick(body, false);
   if (p === '/click/complete' && m === 'POST') return handleClick(body, true);
@@ -260,6 +310,7 @@ function api(req, url, body) {
   if (p === '/upload' && m === 'POST') return { url: saveUpload(body.data) };
   if (p === '/orders' && m === 'GET') return { orders };
   if (p === '/messages' && m === 'GET') return { messages };
+  if (p === '/stats' && m === 'GET') return statsReport();
   const one = /^\/orders\/([A-Za-z0-9-]+)$/.exec(p);
   if (one && m === 'PATCH') {
     const o = orderByNumber(one[1]); if (!o) throw fail(404, 'Order not found.');
