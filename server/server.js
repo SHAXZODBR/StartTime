@@ -231,6 +231,14 @@ const shopDay = t => new Date((t ? +new Date(t) : Date.now()) + 5 * 3600 * 1000)
 const BOT = /bot|crawl|spider|slurp|preview|monitor|headless|lighthouse|curl|wget|python|scrapy|facebookexternalhit|whatsapp|^$/i;
 const PAGE = /^(home|shop|bag|checkout|order-confirmed|wishlist|compare|account|track-order|finder|about|service|boutique|contact|faq|shipping|warranty|privacy|terms|journal|(watch|collection|journal)-[a-z0-9-]{1,80})$/;
 const KNOWN = [[/google\./, 'Google'], [/yandex\.|ya\.ru/, 'Yandex'], [/instagram\./, 'Instagram'], [/(^|\.)t\.me$|telegram\./, 'Telegram'], [/facebook\.|fb\.com|fb\.me/, 'Facebook'], [/tiktok\./, 'TikTok'], [/youtube\.|youtu\.be/, 'YouTube'], [/bing\./, 'Bing'], [/olx\./, 'OLX']];
+/* which country an address is in: a table of address ranges (server/geo4.bin), searched in memory. Nothing is sent anywhere. */
+let GEO = null; try { const g = fs.readFileSync(path.join(__dirname, 'geo4.bin')); if (g.toString('ascii', 0, 4) === 'STG1') GEO = { buf: g, n: g.readUInt32BE(4) }; } catch (e) { GEO = null; }
+function countryOf(ip) {
+  const m = /^(?:::ffff:)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip); if (!GEO || !m) return 'ZZ';
+  const v = ((+m[1] * 256 + +m[2]) * 256 + +m[3]) * 256 + +m[4]; let lo = 0, hi = GEO.n - 1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1, o = 8 + mid * 10, a = GEO.buf.readUInt32BE(o); if (v < a) hi = mid - 1; else if (v > GEO.buf.readUInt32BE(o + 4)) lo = mid + 1; else return GEO.buf.toString('ascii', o + 8, o + 10); }
+  return 'ZZ';
+}
 function bump(map, key, cap) { if (!(key in map) && Object.keys(map).length >= cap) key = 'other'; map[key] = (map[key] || 0) + 1; }
 function cameFrom(body, host) {
   const tag = String(body.src || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30);
@@ -248,7 +256,7 @@ function hit(req, body) {
   const id = crypto.createHash('sha256').update(t.salt + ip + ua).digest('hex').slice(0, 16), first = !(id in t.seen);
   if (first && Object.keys(t.seen).length >= 200000) return { ok: true };
   t.seen[id] = (t.seen[id] || 0) + 1; if (t.seen[id] > 400) return { ok: true };   // one browser cannot inflate the numbers
-  const d = (stats.days[day] = stats.days[day] || { views: 0, visitors: 0, pages: {}, sources: {}, devices: {}, langs: {} });
+  const d = (stats.days[day] = stats.days[day] || { views: 0, visitors: 0, pages: {}, sources: {}, devices: {}, langs: {}, countries: {} });
   const raw = String((body && body.page) || 'home').toLowerCase(), page = PAGE.test(raw) && (!raw.startsWith('watch-') || catalog.some(p => 'watch-' + p.id === raw)) ? raw : 'other';
   d.views++; bump(d.pages, page, 120);
   if (first) {
@@ -256,6 +264,7 @@ function hit(req, body) {
     d.visitors++; bump(d.sources, cameFrom(body || {}, req.headers.host), 40);
     bump(d.devices, w && w < 700 ? 'phone' : w && w < 1100 ? 'tablet' : 'computer', 4);
     bump(d.langs, ['uz', 'ru', 'en'].includes(body.lang) ? body.lang : 'other', 4);
+    bump((d.countries = d.countries || {}), countryOf(ip), 260);
   }
   statsDirty = true; return { ok: true };
 }
@@ -267,7 +276,7 @@ function statsReport() {
   orders.forEach(o => { if (o.status === 'cancelled') return; const k = shopDay(o.date), r = (byDay[k] = byDay[k] || { orders: 0, total: 0 }); r.orders++; r.total += o.total || 0; });
   for (let i = 89; i >= 0; i--) {
     const k = shopDay(Date.now() - i * 864e5), d = stats.days[k] || {}, o = byDay[k] || { orders: 0, total: 0 };
-    out.push({ day: k, views: d.views || 0, visitors: d.visitors || 0, pages: d.pages || {}, sources: d.sources || {}, devices: d.devices || {}, langs: d.langs || {}, orders: o.orders, total: o.total });
+    out.push({ day: k, views: d.views || 0, visitors: d.visitors || 0, pages: d.pages || {}, sources: d.sources || {}, devices: d.devices || {}, langs: d.langs || {}, countries: d.countries || {}, orders: o.orders, total: o.total });
   }
   return { days: out };
 }

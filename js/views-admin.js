@@ -196,23 +196,29 @@
     return PAGES[k] || 'Other pages';
   }
   var SOURCES = { direct: 'Direct or from a messenger', other: 'Other sites', qr: 'QR code' }, DEVICES = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, LANGS = { uz: 'Uzbek', ru: 'Russian', en: 'English', other: 'Other' };
+  var UZ_COUNTRY = { UZ: 'Oʻzbekiston', RU: 'Rossiya', KZ: 'Qozogʻiston', KG: 'Qirgʻiziston', TJ: 'Tojikiston', TM: 'Turkmaniston', AF: 'Afgʻoniston', US: 'AQSH', TR: 'Turkiya', CN: 'Xitoy', DE: 'Germaniya', KR: 'Janubiy Koreya', AE: 'BAA', GB: 'Buyuk Britaniya', FR: 'Fransiya', IN: 'Hindiston', JP: 'Yaponiya', UA: 'Ukraina', BY: 'Belarus', AZ: 'Ozarbayjon', GE: 'Gruziya', AM: 'Armaniston', PL: 'Polsha', NL: 'Niderlandiya', IT: 'Italiya', ES: 'Ispaniya', CA: 'Kanada', SG: 'Singapur', SA: 'Saudiya Arabistoni', EG: 'Misr', IR: 'Eron', PK: 'Pokiston', LV: 'Latviya', LT: 'Litva', EE: 'Estoniya', SE: 'Shvetsiya', FI: 'Finlyandiya', AU: 'Avstraliya', IL: 'Isroil', CZ: 'Chexiya', AT: 'Avstriya', CH: 'Shveysariya', MY: 'Malayziya', TH: 'Tailand', ID: 'Indoneziya', VN: 'Vyetnam', HK: 'Gonkong', QA: 'Qatar', KW: 'Quvayt' };
+  function countryName(code) {
+    if (code === 'ZZ' || code === 'other') return 'Unknown';
+    if (ST.lang === 'uz' && UZ_COUNTRY[code]) return UZ_COUNTRY[code];   // browsers rarely know country names in Uzbek
+    try { return new Intl.DisplayNames([ST.lang], { type: 'region' }).of(code) || code; } catch (e) { return code; }
+  }
   function statList(title, map, name, raw) {
     var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 10), top = keys.length ? map[keys[0]] : 1;
-    return '<div><h3>' + title + '</h3><div class="st-list">' + (keys.length ? keys.map(function (k) { var known = name(k); return '<div class="st-row"><span' + (raw && known === k ? ' data-raw' : '') + '>' + U.esc(known) + '</span><span class="st-n">' + map[k] + '</span><u style="width:' + Math.max(2, Math.round(map[k] / top * 100)) + '%"></u></div>'; }).join('') : '<p class="muted small">No visits in this period yet.</p>') + '</div></div>';
+    return '<div><h3>' + title + '</h3><div class="st-list">' + (keys.length ? keys.map(function (k) { var known = name(k); return '<div class="st-row"><span' + (raw && known !== 'Unknown' && !SOURCES[k] ? ' data-raw' : '') + '>' + U.esc(known) + '</span><span class="st-n">' + map[k] + '</span><u style="width:' + Math.max(2, Math.round(map[k] / top * 100)) + '%"></u></div>'; }).join('') : '<p class="muted small">No visits in this period yet.</p>') + '</div></div>';
   }
   function statsView() {
     if (!ST.server) return '<p class="note" style="margin-top:8px">Statistics are collected by the Star Time server. This site is running without it.</p>';
     if (!A.stats) return '<p class="muted" style="padding:24px 0">Loading statistics…</p>';
-    var days = A.stats.days.slice(-A.range), sum = { views: 0, visitors: 0, orders: 0, total: 0, pages: {}, sources: {}, devices: {}, langs: {} }, max = 1, today = A.stats.days[A.stats.days.length - 1];
+    var days = A.stats.days.slice(-A.range), sum = { views: 0, visitors: 0, orders: 0, total: 0, pages: {}, sources: {}, devices: {}, langs: {}, countries: {} }, max = 1, today = A.stats.days[A.stats.days.length - 1];
     days.forEach(function (d) {
       sum.views += d.views; sum.visitors += d.visitors; sum.orders += d.orders; sum.total += d.total; if (d.visitors > max) max = d.visitors;
-      ['pages', 'sources', 'devices', 'langs'].forEach(function (g) { Object.keys(d[g]).forEach(function (k) { sum[g][k] = (sum[g][k] || 0) + d[g][k]; }); });
+      ['pages', 'sources', 'devices', 'langs', 'countries'].forEach(function (g) { Object.keys(d[g] || {}).forEach(function (k) { sum[g][k] = (sum[g][k] || 0) + d[g][k]; }); });
     });
     var when = function (d) { return U.day(new Date(d.day + 'T12:00:00')); };
     return '<div class="admin-bar" style="margin-bottom:0"><div class="tabs" role="group" aria-label="Period" style="margin:0">' + [7, 30, 90].map(function (n) { return '<button data-adm="range" data-v="' + n + '" aria-pressed="' + (A.range === n) + '">' + n + ' days</button>'; }).join('') + '</div><button class="link small" data-adm="stats-refresh">Refresh</button></div>' +
       '<div class="kpis"><div class="kpi"><b>' + sum.visitors + '</b><span>Visitors</span><span class="small muted">Today: ' + today.visitors + '</span></div><div class="kpi"><b>' + sum.views + '</b><span>Page views</span><span class="small muted">Today: ' + today.views + '</span></div><div class="kpi"><b>' + sum.orders + '</b><span>Orders</span><span class="small muted">Today: ' + today.orders + '</span></div><div class="kpi"><b>' + U.money(sum.total) + '</b><span>Value of orders</span></div><div class="kpi"><b>' + (sum.visitors ? (Math.round(sum.orders / sum.visitors * 1000) / 10) : 0) + '</b><span>Orders per 100 visitors</span></div></div>' +
       '<h3>Visitors by day</h3><div class="st-bars" data-raw>' + days.map(function (d) { return '<i class="' + (d.visitors ? '' : 'zero') + '" style="height:' + (d.visitors ? Math.max(3, Math.round(d.visitors / max * 100)) : 1) + '%" title="' + U.esc(when(d)) + ': ' + d.visitors + '"></i>'; }).join('') + '</div><div class="st-axis" data-raw><span>' + U.esc(when(days[0])) + '</span><span>' + U.esc(when(days[days.length - 1])) + '</span></div>' +
-      '<div class="st-grid">' + statList('Most viewed pages', sum.pages, pageName) + statList('Where visitors came from', sum.sources, function (k) { return SOURCES[k] || k; }, true) + statList('Devices', sum.devices, function (k) { return DEVICES[k] || k; }) + statList('Languages', sum.langs, function (k) { return LANGS[k] || k; }) + '</div>' +
+      '<div class="st-grid">' + statList('Most viewed pages', sum.pages, pageName) + statList('Where visitors came from', sum.sources, function (k) { return SOURCES[k] || k; }, true) + statList('Countries', sum.countries, countryName, true) + statList('Devices', sum.devices, function (k) { return DEVICES[k] || k; }) + statList('Languages', sum.langs, function (k) { return LANGS[k] || k; }) + '</div>' +
       '<p class="note" style="margin-top:36px">A visitor is counted once a day, without cookies and without keeping who they are. Your own visits while you are signed in here are not counted. Customers’ names and phones are in the Orders tab.</p>';
   }
   function loadStats(force) {

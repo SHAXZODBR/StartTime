@@ -193,6 +193,8 @@
     ['Most viewed pages', 'Самые просматриваемые страницы', 'Eng koʻp koʻrilgan sahifalar'],
     ['Where visitors came from', 'Откуда пришли посетители', 'Tashrif buyuruvchilar qayerdan kelgan'],
     ['Devices', 'Устройства', 'Qurilmalar'],
+    ['Countries', 'Страны', 'Davlatlar'],
+    ['Unknown', 'Неизвестно', 'Nomaʼlum'],
     ['Languages', 'Языки', 'Tillar'],
     ['Tablet', 'Планшет', 'Planshet'],
     ['Computer', 'Компьютер', 'Kompyuter'],
