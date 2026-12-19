@@ -65,6 +65,13 @@
     vt.finished.then(clear, clear);
     function clear() { U.$$('[data-tile]').forEach(function (el) { el.style.viewTransitionName = ''; }); lastTile = null; }
   }
+  /* A view opened by its own address (/watch/<id>, /about…) becomes the same view at /#name, so links inside the page keep working. */
+  (function () {
+    var p = location.pathname.replace(/\/+$/, ''), m, h;
+    if (location.hash || !p || /\.html?$/i.test(p) || location.protocol === 'file:') return;
+    h = (m = /^\/(watch|collection|journal)\/([a-z0-9-]+)$/.exec(p)) ? m[1] + '-' + m[2] : (m = /^\/([a-z-]+)$/.exec(p)) ? m[1] : '';
+    if (h) try { history.replaceState(null, '', '/' + location.search + '#' + h); } catch (e) {}
+  })();
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('hashchange', function () { go(false); });
   var st;

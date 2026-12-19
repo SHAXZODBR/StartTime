@@ -236,7 +236,7 @@ function cameFrom(body, host) {
   const tag = String(body.src || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30);
   let h = ''; try { h = new URL(String(body.ref || '')).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { h = ''; }
   const name = v => { const k = KNOWN.find(x => x[0].test(v)); return k ? k[1] : v; };
-  if (tag) return name(tag + '.');
+  if (tag) { const k = KNOWN.find(x => x[0].test(tag + '.')); return k ? k[1] : tag; }
   if (!h || h === String(host || '').toLowerCase().replace(/^www\./, '').replace(/:\d+$/, '')) return 'direct';
   return name(h).slice(0, 60);
 }
@@ -270,6 +270,46 @@ function statsReport() {
     out.push({ day: k, views: d.views || 0, visitors: d.visitors || 0, pages: d.pages || {}, sources: d.sources || {}, devices: d.devices || {}, langs: d.langs || {}, orders: o.orders, total: o.total });
   }
   return { days: out };
+}
+
+/* ---- pages with their own address, for search engines and link previews ----
+   The site is one page that switches views with #names, and search engines ignore everything after #.
+   So every public view also answers at a real address (/watch/<id>, /collection/<id>, /shop, /about…).
+   The server sends the same page with that view's title, description and preview card filled in,
+   and the page then opens the matching view. /sitemap.xml lists all of them. */
+const WORDS = {};
+try { const sb = { window: {} }; ['lang-ru.js', 'lang-uz.js', 'lang-admin.js'].forEach(f => vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), sb)); ['ru', 'uz'].forEach(l => { WORDS[l] = sb.window.ST.dict[l].exact; }); } catch (e) { console.error('Dictionaries not loaded:', e.message); }
+const tr1 = k => { const L = SHOP.defaultLang || 'en', own = (site.texts && site.texts[L]) || {}; return own[k] || (WORDS[L] && WORDS[L][k]) || null; };
+const tr = k => tr1(k) || (String(k).includes(', ') ? String(k).split(', ').map(x => tr1(x) || x).join(', ') : k);
+const VIEWS = { shop: 'All watches', finder: 'Watch finder', journal: 'Journal', about: 'About', service: 'Service', boutique: 'Boutique', contact: 'Contact', faq: 'Questions', shipping: 'Delivery', warranty: 'Warranty', privacy: 'Privacy', terms: 'Terms' };
+const HOME_TITLE = 'Star Time watch store in Tashkent', HOME_DESC = 'Automatic, hand-wound and quartz watches in Tashkent, with delivery across Uzbekistan, a warranty and engraving.';
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const origin = req => (cfg.siteUrl || SHOP.siteUrl || 'https://' + String(req.headers.host || 'localhost')).replace(/\/+$/, '');
+function pageFor(pathname) {
+  let m; const one = pathname.replace(/^\/+|\/+$/g, '');
+  if (!one) return { path: '/', title: tr(HOME_TITLE), whole: true };
+  if (VIEWS[one]) return { path: '/' + one, title: tr(VIEWS[one]) };
+  if ((m = /^watch\/([a-z0-9-]{1,80})$/.exec(one))) { const p = catalog.find(x => x.id === m[1]); return p ? { path: '/watch/' + p.id, title: p.name + ' ' + tr(p.variant), desc: tr(p.blurb), image: (p.photos || [])[0] } : null; }
+  if ((m = /^collection\/([a-z0-9-]{1,80})$/.exec(one))) { const c = SITE.collections.find(x => x.id === m[1]); return c ? { path: '/collection/' + c.id, title: tr(c.name) + ', ' + tr(c.line), desc: tr(c.text) } : null; }
+  if ((m = /^journal\/([a-z0-9-]{1,80})$/.exec(one))) return { path: '/journal/' + m[1], title: tr('Journal') };
+  return null;
+}
+function pageHtml(req, pg) {
+  const o = origin(req), url = o + (pg.path === '/' ? '/' : pg.path), name = SHOP.name || 'Star Time';
+  const title = pg.whole ? pg.title : pg.title + ' | ' + name, desc = (pg.desc || tr(HOME_DESC)).slice(0, 300);
+  let img = pg.image && !/^data:/.test(pg.image) ? pg.image : 'assets/share.jpg'; if (!/^https?:\/\//.test(img)) img = o + '/' + img.replace(/^\/+/, '');
+  const set = (h, re, v) => h.replace(re, (all, a, b) => a + esc(v) + b);
+  let h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  h = h.replace('<html lang="en">', '<html lang="' + esc(SHOP.defaultLang || 'en') + '">');
+  h = set(h, /(<title>)[^<]*(<\/title>)/, title);
+  h = set(h, /(<meta name="description" content=")[^"]*(">)/, desc);
+  h = set(h, /(<meta property="og:title" content=")[^"]*(">)/, title);
+  h = set(h, /(<meta property="og:description" content=")[^"]*(">)/, desc);
+  return h.replace('<link rel="icon"', '<base href="/">\n<link rel="canonical" href="' + esc(url) + '">\n<meta property="og:url" content="' + esc(url) + '">\n<meta property="og:image" content="' + esc(img) + '">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon"');
+}
+function sitemap(req) {
+  const o = origin(req), list = ['/'].concat(Object.keys(VIEWS).map(k => '/' + k), SITE.collections.map(c => '/collection/' + c.id), catalog.map(p => '/watch/' + p.id));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + list.map(u => ' <url><loc>' + esc(o + u) + '</loc></url>').join('\n') + '\n</urlset>\n';
 }
 
 /* ---- API ---- */
@@ -338,6 +378,10 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed.' });
   const up = /^\/uploads\/([a-f0-9]{12}\.(jpg|png|webp))$/.exec(url.pathname);
   if (up) return fs.readFile(path.join(UPLOADS, up[1]), (err, buf) => err ? send(res, 404, 'Not found', 'text/plain; charset=utf-8') : send(res, 200, buf, TYPES[path.extname(up[1])]));
+  if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(req), 'application/xml; charset=utf-8');
+  if (url.pathname === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ' + origin(req) + '/sitemap.xml\n', 'text/plain; charset=utf-8');
+  let pg = null; try { pg = pageFor(decodeURIComponent(url.pathname)); } catch (e) { pg = null; }
+  if (pg) return send(res, 200, pageHtml(req, pg), 'text/html; charset=utf-8');
   let rel = decodeURIComponent(url.pathname); if (rel.endsWith('/')) rel += 'index.html';
   const full = path.normalize(path.join(ROOT, rel));
   if (!full.startsWith(ROOT + path.sep) || full.startsWith(path.join(ROOT, 'server')) || path.basename(full).startsWith('.')) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');

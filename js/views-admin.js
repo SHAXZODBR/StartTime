@@ -195,7 +195,7 @@
     if ((m = /^journal-(.+)$/.exec(k))) return 'Article: ' + m[1].replace(/-/g, ' ');
     return PAGES[k] || 'Other pages';
   }
-  var SOURCES = { direct: 'Direct or from a messenger', other: 'Other sites' }, DEVICES = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, LANGS = { uz: 'Uzbek', ru: 'Russian', en: 'English', other: 'Other' };
+  var SOURCES = { direct: 'Direct or from a messenger', other: 'Other sites', qr: 'QR code' }, DEVICES = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, LANGS = { uz: 'Uzbek', ru: 'Russian', en: 'English', other: 'Other' };
   function statList(title, map, name, raw) {
     var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 10), top = keys.length ? map[keys[0]] : 1;
     return '<div><h3>' + title + '</h3><div class="st-list">' + (keys.length ? keys.map(function (k) { var known = name(k); return '<div class="st-row"><span' + (raw && known === k ? ' data-raw' : '') + '>' + U.esc(known) + '</span><span class="st-n">' + map[k] + '</span><u style="width:' + Math.max(2, Math.round(map[k] / top * 100)) + '%"></u></div>'; }).join('') : '<p class="muted small">No visits in this period yet.</p>') + '</div></div>';

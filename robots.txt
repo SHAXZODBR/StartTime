@@ -1,2 +1,5 @@
+# This file is used only when the site is hosted as plain files (the Vercel preview).
+# It keeps that preview copy out of search engines. The real site at startime.uz is run by the
+# Star Time server, which sends its own robots.txt and sitemap.xml.
 User-agent: *
-Allow: /
+Disallow: /
