@@ -56,6 +56,11 @@
   ST.prune();
   /* ---------- server: found at start-up if the site is running on the Star Time server ---------- */
   ST.server = null;
+  /* The ways to pay a customer can really use right now: on delivery always, Payme and Click only once they are connected. */
+  ST.payOptions = function () {
+    var live = ST.server ? (ST.server.payments || {}) : { payme: !!C.payme.merchantId, click: !!(C.click.serviceId && C.click.merchantId) };
+    return C.payments.filter(function (m) { return m.id === 'cod' || live[m.id]; });
+  };
   ST.api = function (path, opts) {
     opts = opts || {};
     var h = { 'Content-Type': 'application/json' }, tok = null;
@@ -398,9 +403,9 @@
       '<form data-form="newsletter" novalidate><div class="field" style="flex:1"><label class="sr-only" for="news-email">Email address</label><input class="input" id="news-email" name="email" type="email" required placeholder="Email address" autocomplete="email"><span class="err">Enter a valid email address.</span></div><button class="btn btn-primary" type="submit">Subscribe</button></form><div class="form-out"></div></div>' +
       '<nav class="foot-cols" aria-label="Footer"><div><h3>Shop</h3><ul><li><a href="#shop">All watches</a></li>' + ST.collections.map(function (c) { return '<li><a href="#collection-' + c.id + '">' + c.name + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h3>Help</h3><ul>' + [['#shipping', 'Shipping and returns'], ['#warranty', 'Warranty'], ['#service', 'Service and repairs'], ['#journal-find-your-size', 'Size guide'], ['#faq', 'Questions'], ['#track-order', 'Track an order'], ['#contact', 'Contact']].map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h3>Star Time</h3><ul>' + [['#about', 'Our approach'], ['#journal', 'Journal'], ['#boutique', 'Boutique'], ['#finder', 'Find your watch'], ['#compare', 'Compare'], ['#account', 'Account'], ['#admin', 'Store admin']].map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + '</a></li>'; }).join('') + soc.map(function (k) { return '<li><a href="' + U.esc(C.social[k]) + '" rel="noopener">' + k.charAt(0).toUpperCase() + k.slice(1) + '</a></li>'; }).join('') + '</ul></div></nav></div></div>' +
+      '<div><h3>Star Time</h3><ul>' + [['#about', 'Our approach'], ['#journal', 'Journal'], ['#boutique', 'Boutique'], ['#finder', 'Find your watch'], ['#compare', 'Compare'], ['#account', 'Account']].map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + '</a></li>'; }).join('') + soc.map(function (k) { return '<li><a href="' + U.esc(C.social[k]) + '" rel="noopener">' + k.charAt(0).toUpperCase() + k.slice(1) + '</a></li>'; }).join('') + '</ul></div></nav></div></div>' +
       '<div class="foot-word wrap" aria-hidden="true">Star Time</div>' +
-      '<div class="wrap"><div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' Star Time. ' + C.contact.address.slice(1).join(', ') + '.</span><span>We accept: ' + C.payments.map(function (m) { return m.name; }).join(', ') + '.</span><span class="row" style="--gap:18px"><span class="lang" role="group" aria-label="Language"></span><a href="#privacy">Privacy</a><a href="#terms">Terms</a><button data-action="cookie-open">Cookie choices</button></span></div>' +
+      '<div class="wrap"><div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' Star Time. ' + C.contact.address.slice(1).join(', ') + '.' + (C.contact.phone ? ' <a href="tel:' + U.esc(C.contact.phone.replace(/[^+0-9]/g, '')) + '" data-raw>' + U.esc(C.contact.phone) + '</a>' : '') + '</span><span>We accept: ' + ST.payOptions().map(function (m) { return m.name; }).join(', ') + '.</span><span class="row" style="--gap:18px"><span class="lang" role="group" aria-label="Language"></span><a href="#privacy">Privacy</a><a href="#terms">Terms</a><button data-action="cookie-open">Cookie choices</button></span></div>' +
       (C.demo ? '<p class="tiny muted" style="padding-bottom:22px">Demo build. Watches, prices, stock and contact details are samples. Edit them in js/data.js.</p>' : '') + '</div>';
   };
   ui.announce = function () {

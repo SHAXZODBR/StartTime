@@ -51,6 +51,21 @@ Open `#admin` (there is a link in the footer).
 What still needs a developer: adding a new page or a new section, changing the layout, colours or
 fonts (`css/styles.css`), and adding a new strap or collection (`js/data.js`).
 
+## Languages, statistics and search engines
+
+- **Three languages.** The site and the admin are in Uzbek, Russian and English. A new visitor sees Russian and the
+  light theme; their own choice is remembered. Texts typed in the admin (a watch's colour name and description, the
+  address, delivery names, any words changed in the Texts tab) are saved for the language the admin is in.
+- **Statistics** (admin, Statistics tab, server mode): visitors, page views, orders, most viewed pages and watches,
+  where visitors came from, countries, devices and languages for 7, 30 or 90 days. No cookies; the server keeps counts,
+  not people. Countries come from the table in `server/geo4.bin` (see `server/geo-build.js` to refresh it). Add
+  `?utm_source=instagram` to a link you share to see that source by name.
+- **Search engines and link previews** (server mode): every page has its own address (`/shop`, `/watch/<id>`,
+  `/collection/<id>`…) with its own title and description, and `/sitemap.xml` lists them. Submit the sitemap in Google
+  Search Console and Yandex Webmaster. On plain hosting (the Vercel preview) `robots.txt` keeps the copy out of search.
+- **Payment methods** shown to customers are only the ones that work: pay on delivery always, Payme and Click once
+  their keys are set on the server.
+
 ## Payments in Uzbekistan
 
 Customers choose Payme, Click or payment on delivery. The site never asks for card details:

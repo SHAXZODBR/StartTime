@@ -88,6 +88,7 @@ function buildOrder(b) {
   if (!name || digits(phone).length < 9) throw fail(400, 'Name and phone are required.');
   const method = SHOP.shipping.find(m => m.id === b.shipping); if (!method) throw fail(400, 'Unknown delivery method.');
   if (!SHOP.payments.some(m => m.id === b.payment)) throw fail(400, 'Unknown payment method.');
+  if ((b.payment === 'payme' && !(cfg.payme.merchantId && cfg.payme.key)) || (b.payment === 'click' && !(cfg.click.serviceId && cfg.click.merchantId && cfg.click.secretKey))) throw fail(400, 'This way to pay is not available yet.');
   const address = method.id === 'pickup' ? null : (Array.isArray(b.address) ? b.address.map(x => String(x).slice(0, 200)).filter(Boolean) : []);
   if (address && address.length < 2) throw fail(400, 'A delivery address is required.');
   const need = {}, lines = b.lines.map(l => {
